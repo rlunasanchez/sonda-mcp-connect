@@ -162,3 +162,11 @@ revisar el estado y repararla (por ejemplo si mueves la carpeta).
   Al traer cambios del original, revisa que sigan ahi.
 - El servidor copia el plugin a `~/.figma-console-mcp/plugin` cada vez que arranca: si importas el plugin desde esa
   carpeta, arrancar esta rama la sobrescribe con la version nueva.
+
+### Instalacion en un paso (rama `feature/token-y-config-claude`)
+
+Windows: doble clic en `instalar.bat`. macOS: doble clic en `instalar.command` (la primera vez, clic derecho > Abrir).
+O desde la terminal: `npm run instalar`. Comprueba Node, instala, compila, crea el `.env` y registra Claude Desktop
+y Claude Code; al final imprime lo que falta (reiniciar Claude, importar el manifest, pegar el token).
+`node scripts/instalar.mjs --sin-clientes` hace todo menos tocar la configuracion de Claude.
+Si abres el plugin y no encuentra ningun servidor durante 12 segundos, muestra un aviso apuntando a estos archivos.

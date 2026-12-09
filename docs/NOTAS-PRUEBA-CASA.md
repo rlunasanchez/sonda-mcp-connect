@@ -25,6 +25,7 @@ se decidio, lo que se probo y lo que falta. Hablar en espanol con el usuario.
 | Gancho: `on("sondaRequest")` reinicia el cliente REST al cambiar el token | `src/local.ts` (cerca de `fileConnected`) |
 | Panel "Token y Claude", linea de dias, logica JS | `figma-desktop-bridge/ui.html` (buscar "SONDA") |
 | Registro inicial por consola | `scripts/setup-clients.mjs` (`npm run setup:clients`) |
+| Instalacion en un paso | `scripts/instalar.mjs`, `instalar.bat`, `instalar.command` (`npm run instalar`); aviso de primera vez en `ui.html` (`#sonda-install-hint`) |
 | Pruebas | `tests/sonda-config.test.ts` (14 pruebas) |
 | Documentacion de uso | `SETUP-SONDA.md` seccion 8 |
 
@@ -57,8 +58,9 @@ Escribir token y configurar clientes solo se acepta de un socket que ya envio `F
 
 Marcar cada punto al probarlo.
 
-- [ ] `git fetch origin && git checkout feature/token-y-config-claude && npm ci && npm run build:local`
-- [ ] `npm run setup:clients` termina con "Configurado" en Claude Desktop y Claude Code.
+- [ ] `git fetch origin && git checkout feature/token-y-config-claude`, luego doble clic en `instalar.bat` (o `npm run instalar`): termina con "Configurado" en Claude Desktop y Claude Code. (Probado solo con `--sin-clientes` en el escritorio: la parte de registrar Claude NO se ejecuto alli a proposito.)
+- [ ] Con el plugin importado y sin servidor corriendo, a los 12 s aparece el aviso de primera vez; desaparece al conectar.
+- [ ] `instalar.command` en macOS (permiso de ejecucion).
 - [ ] Reiniciar Claude Desktop del todo: `sonda-mcp-connect` aparece conectado. En Claude Code: `/mcp` lo muestra conectado.
 - [ ] El plugin abre en Figma y conecta (esto tampoco se habia probado antes en la rama `main` de esta copia).
 - [ ] Al pulsar `+` aparece "Token y Claude"; el panel se ve bien en tema claro y oscuro y la ventana se redimensiona.

@@ -500,6 +500,9 @@
       <span id="status-last-action"></span>
     </div>
 
+    <!-- SONDA: first-use help, shown only when no server has answered for a while -->
+    <div class="sonda-line bad" id="sonda-install-hint">¿Primera vez? En la carpeta del plugin haz doble clic en <b>instalar.bat</b> (Windows) o <b>instalar.command</b> (Mac), reinicia Claude y vuelve a abrir este plugin.</div>
+
     <!-- SONDA: token expiry, always visible once the server answers -->
     <div class="sonda-line" id="sonda-token-line" role="status"></div>
 
@@ -1938,6 +1941,17 @@
           (d.desktop && d.desktop.configured && d.code && d.code.configured) ? 'ok' : 'bad');
       }
     };
+
+    // First-use help: no server found for 12 s (and not paused on purpose) -> explain how to install.
+    var sondaNoServerSince = null;
+    setInterval(function() {
+      var hint = document.getElementById('sonda-install-hint');
+      var paused = (typeof window.__wsIsPaused === 'function') ? window.__wsIsPaused() : false;
+      if (sondaLiveSockets().length > 0 || paused) { sondaNoServerSince = null; hint.classList.remove('shown'); return; }
+      if (sondaNoServerSince === null) sondaNoServerSince = Date.now();
+      if (Date.now() - sondaNoServerSince > 12000) hint.classList.add('shown');
+      autoResize();
+    }, 2000);
 
     function sondaSaveToken() {
       var sockets = sondaLiveSockets();
