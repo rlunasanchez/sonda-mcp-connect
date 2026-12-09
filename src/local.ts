@@ -45,6 +45,7 @@ import { registerDesignSystemExtractionTools } from "./core/design-system-extrac
 import { registerTokensTools } from "./core/tokens-tools.js";
 import { wrapServerForIdentity } from "./core/identity.js";
 import { applyToolProfile } from "./core/tool-profiles.js";
+import { handleSondaRequest } from "./core/sonda-config.js";
 import { PACKAGE_ROOT } from "./core/resolve-package-root.js";
 import type { IFigmaConnector } from "./core/figma-connector.js";
 import { FigmaWebSocketServer, getBundledPluginVersion, getServerVersion } from "./core/websocket-server.js";
@@ -4002,6 +4003,18 @@ Without libraryFileKey/libraryFileUrl, searches the currently open file (local c
 			}
 
 			if (this.wsServer) {
+				// SONDA: token + Claude client setup requested from the plugin UI
+				this.wsServer.on(
+					"sondaRequest",
+					(req: { type: string; data?: unknown; identified: boolean; reply: (d: unknown) => void }) => {
+						void handleSondaRequest(req, () => {
+							this.figmaAPI = null; // rebuild the REST client with the new token
+						})
+							.then(req.reply)
+							.catch((e) => req.reply({ ok: false, error: e instanceof Error ? e.message : String(e) }));
+					},
+				);
+
 				// Log when plugin files connect/disconnect (with file identity)
 				this.wsServer.on("fileConnected", (data: { fileKey: string; fileName: string }) => {
 					logger.info({ fileKey: data.fileKey, fileName: data.fileName }, "Desktop Bridge plugin connected via WebSocket");

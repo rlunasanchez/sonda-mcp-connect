@@ -537,6 +537,21 @@ export class FigmaWebSocketServer extends EventEmitter {
       }
     }
 
+    // SONDA: token/client setup messages from the plugin UI (handled in local.ts via sonda-config.ts)
+    if (typeof message.type === 'string' && message.type.startsWith('SONDA_')) {
+      const type: string = message.type;
+      const reqId = message.reqId;
+      this.emit('sondaRequest', {
+        type,
+        data: message.data,
+        identified: !!this.findClientByWs(ws),
+        reply: (data: unknown) => {
+          if (ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify({ type: `${type}_RESULT`, reqId, data }));
+        },
+      });
+      return;
+    }
+
     // Unsolicited data from plugin (FILE_INFO, events, forwarded data)
     if (message.type) {
       // FILE_INFO promotes pending clients to named clients

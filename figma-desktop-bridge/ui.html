@@ -461,6 +461,19 @@
       --log-error:            #ff8080;
       --log-warn:             #fc0;
     }
+
+    /* SONDA: token + Claude setup */
+    .sonda-line { display: none; font-size: 10px; padding: 0 4px; color: var(--figma-color-text-secondary); }
+    .sonda-line.shown { display: block; }
+    .sonda-line.ok { color: var(--color-connected); }
+    .sonda-line.warn { color: var(--color-waiting); }
+    .sonda-line.bad { color: var(--color-error); }
+    .sonda-panel { flex-direction: column; gap: 5px; padding: 6px 8px; background: var(--figma-color-bg-secondary); border-radius: 3px; font-size: 10px; }
+    .sonda-panel input, .sonda-panel select { background: var(--figma-color-bg); border: 1px solid var(--figma-color-border); border-radius: 3px; color: var(--figma-color-text); font-size: 11px; padding: 3px 5px; box-sizing: border-box; width: 100%; font-family: inherit; }
+    .sonda-panel button { background: var(--figma-color-bg-brand, #0d99ff); color: #fff; border: none; border-radius: 3px; font-family: inherit; font-size: 10px; font-weight: 500; padding: 4px 10px; cursor: pointer; }
+    .sonda-panel button:disabled { opacity: 0.5; cursor: default; }
+    .sonda-panel .sonda-hint { color: var(--figma-color-text-secondary); line-height: 1.4; }
+    .sonda-panel .sonda-result { min-height: 12px; }
   </style>
 </head>
 <body>
@@ -486,6 +499,9 @@
       <span id="status-conn-count"></span>
       <span id="status-last-action"></span>
     </div>
+
+    <!-- SONDA: token expiry, always visible once the server answers -->
+    <div class="sonda-line" id="sonda-token-line" role="status"></div>
 
     <!-- Visible recovery instruction, shown only in the error state -->
     <div class="status-error-hint" id="status-error-hint">Close this window and reopen the plugin.</div>
@@ -523,12 +539,31 @@
         </svg>
         Activity
       </button>
+      <button class="sub-btn" id="sonda-toggle" onclick="toggleRow('sonda-panel', 'sonda-toggle'); autoResize();" aria-expanded="false" aria-controls="sonda-panel">Token y Claude</button>
       <button class="icon-btn" id="copy-log-btn" onclick="copyLogToClipboard()" title="Copy activity to clipboard" aria-label="Copy activity to clipboard" style="display:none">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
           <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/>
           <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
         </svg>
       </button>
+    </div>
+
+    <!-- SONDA: token and Claude setup panel -->
+    <div class="row sonda-panel" id="sonda-panel">
+      <div class="sonda-hint">Token de Figma (se guarda solo en el .env de tu equipo)</div>
+      <input type="password" id="sonda-token" placeholder="Pega el token nuevo (figd_…)" autocomplete="off" spellcheck="false" aria-label="Token de Figma" />
+      <select id="sonda-days" aria-label="Vencimiento del token">
+        <option value="30">Vence en 30 dias</option>
+        <option value="60">Vence en 60 dias</option>
+        <option value="90">Vence en 90 dias</option>
+        <option value="1">Vence en 1 dia</option>
+        <option value="none">Sin vencimiento</option>
+      </select>
+      <div class="sonda-hint">Usa el mismo plazo que elegiste en Figma: Figma no informa la fecha de vencimiento.</div>
+      <button id="sonda-save" onclick="sondaSaveToken()">Guardar token</button>
+      <div class="sonda-hint" id="sonda-clients"></div>
+      <button id="sonda-config" onclick="sondaConfigureClients()">Configurar Claude Desktop y Claude Code</button>
+      <div class="sonda-result" id="sonda-result" role="status"></div>
     </div>
 
     <!-- Activity panel (shown when Activity active) -->
@@ -1473,6 +1508,13 @@
                 conn.serverInfo = message.data;
                 if (message.data.serverVersion) conn.serverVersion = message.data.serverVersion;
               }
+              if (typeof window.__sondaRequestStatus === 'function') window.__sondaRequestStatus(activeWs);
+              return;
+            }
+
+            // SONDA: replies to token / Claude setup requests
+            if (typeof message.type === 'string' && message.type.indexOf('SONDA_') === 0) {
+              if (typeof window.__sondaOnResult === 'function') window.__sondaOnResult(message);
               return;
             }
 
@@ -1829,6 +1871,91 @@
         var ch = document.getElementById('cloud-help');
         if (ch && ch.classList.contains('visible')) toggleRow('cloud-help', 'cloud-info-btn');
       }
+    }
+
+    // ============================================================================
+    // SONDA: token + Claude setup (talks to the local server over the open WebSocket)
+    // ============================================================================
+    var sondaReqId = 0;
+
+    function sondaLiveSockets() {
+      var conns = (typeof window.__wsGetActiveConnections === 'function') ? (window.__wsGetActiveConnections() || []) : [];
+      return conns.filter(function(c) { return c && c.ws && c.ws.readyState === 1; }).map(function(c) { return c.ws; });
+    }
+
+    function sondaSend(socket, type, data) {
+      socket.send(JSON.stringify({ type: type, reqId: ++sondaReqId, data: data }));
+    }
+
+    window.__sondaRequestStatus = function(socket) {
+      try { sondaSend(socket, 'SONDA_GET_STATUS', {}); } catch (e) { /* non-critical */ }
+    };
+
+    function sondaSetResult(text, cls) {
+      var el = document.getElementById('sonda-result');
+      el.textContent = text || '';
+      el.style.color = cls === 'ok' ? 'var(--color-connected)' : cls === 'bad' ? 'var(--color-error)' : '';
+    }
+
+    function sondaRenderToken(t) {
+      var line = document.getElementById('sonda-token-line');
+      if (!t) return;
+      var cls = 'ok', text;
+      if (!t.hasToken) { cls = 'bad'; text = 'Sin token de Figma: abre “+” → Token y Claude'; }
+      else if (t.daysLeft === null) { text = t.expiresAt === null ? 'Token guardado (sin fecha de vencimiento registrada)' : ''; }
+      else if (t.daysLeft < 0) { cls = 'bad'; text = 'Token vencido hace ' + (-t.daysLeft) + (t.daysLeft === -1 ? ' dia' : ' dias') + ': pega uno nuevo'; }
+      else if (t.daysLeft === 0) { cls = 'bad'; text = 'El token vence hoy'; }
+      else { cls = t.daysLeft <= 7 ? 'warn' : 'ok'; text = 'Token vigente: quedan ' + t.daysLeft + (t.daysLeft === 1 ? ' dia' : ' dias') + ' (vence ' + t.expiresAt + ')'; }
+      line.className = 'sonda-line shown ' + cls;
+      line.textContent = text;
+      autoResize();
+    }
+
+    function sondaRenderClients(d, c) {
+      document.getElementById('sonda-clients').textContent =
+        'Claude Desktop: ' + (d && d.detail || '?') + ' · Claude Code: ' + (c && c.detail || '?');
+    }
+
+    window.__sondaOnResult = function(msg) {
+      var d = msg.data || {};
+      if (msg.type === 'SONDA_GET_STATUS_RESULT') {
+        sondaRenderToken(d.token);
+        sondaRenderClients(d.desktop, d.code);
+      } else if (msg.type === 'SONDA_SET_TOKEN_RESULT') {
+        document.getElementById('sonda-save').disabled = false;
+        if (d.ok) {
+          document.getElementById('sonda-token').value = '';
+          sondaRenderToken(d.token);
+          sondaSetResult('Token guardado en .env. Reinicia Claude si ya estaba abierto.', 'ok');
+        } else {
+          sondaSetResult(d.error || 'No se pudo guardar', 'bad');
+        }
+      } else if (msg.type === 'SONDA_CONFIGURE_CLIENTS_RESULT') {
+        document.getElementById('sonda-config').disabled = false;
+        if (d.ok === false) { sondaSetResult(d.error || 'No se pudo configurar', 'bad'); return; }
+        sondaRenderClients(d.desktop, d.code);
+        sondaSetResult((d.desktop && d.desktop.configured && d.code && d.code.configured) ? 'Listo' : 'Revisa los avisos de arriba',
+          (d.desktop && d.desktop.configured && d.code && d.code.configured) ? 'ok' : 'bad');
+      }
+    };
+
+    function sondaSaveToken() {
+      var sockets = sondaLiveSockets();
+      if (!sockets.length) { sondaSetResult('Sin conexion con el servidor', 'bad'); return; }
+      var token = document.getElementById('sonda-token').value.trim();
+      var days = document.getElementById('sonda-days').value;
+      document.getElementById('sonda-save').disabled = true;
+      sondaSetResult('Verificando con Figma…');
+      // Every running server writes the same .env and refreshes its own in-memory token.
+      sockets.forEach(function(s) { sondaSend(s, 'SONDA_SET_TOKEN', { token: token, days: days === 'none' ? null : Number(days) }); });
+    }
+
+    function sondaConfigureClients() {
+      var sockets = sondaLiveSockets();
+      if (!sockets.length) { sondaSetResult('Sin conexion con el servidor', 'bad'); return; }
+      document.getElementById('sonda-config').disabled = true;
+      sondaSetResult('Configurando…');
+      sondaSend(sockets[0], 'SONDA_CONFIGURE_CLIENTS', {});
     }
 
     function toggleCloudPair() {

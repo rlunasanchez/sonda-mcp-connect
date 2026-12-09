@@ -104,3 +104,61 @@ Cada conversacion envia al modelo la definicion de todas las herramientas public
 Un nombre mal escrito se avisa por stderr (`[sonda] SONDA_TOOLS: no such tool(s)...`). El codigo esta en
 `src/core/tool-profiles.ts` y se engancha con una linea en `createMcpServer()` de `src/local.ts`
 (al traer cambios del original, revisa que esa linea siga ahi).
+
+## 8. Rama `feature/token-y-config-claude` (copia de prueba)
+
+**Esta rama es una copia de trabajo. `main` no se ha tocado y sigue siendo la version que funciona.**
+No borrar `main` ni la instalacion actual hasta probar esta rama en casa. Para volver atras basta
+`git checkout main` (y `npm run build:local`).
+
+Probar la rama en casa:
+
+```bash
+git fetch origin
+git checkout feature/token-y-config-claude
+npm ci && npm run build:local
+npm run setup:clients        # registra el servidor en Claude Desktop y Claude Code (una sola vez)
+```
+
+Reinicia Claude Desktop (cerrarlo del todo) y abre una sesion nueva de Claude Code. Despues, en Figma:
+abre el plugin, pulsa `+` y luego **Token y Claude**.
+
+### Que anade
+
+1. **Pegar el token en el plugin.** El token se escribe en el `.env` local (`FIGMA_ACCESS_TOKEN`). Antes de guardarlo
+   se comprueba con Figma (`GET /v1/me`); si Figma lo rechaza no se guarda nada. El servidor aplica el token nuevo
+   sin reiniciar (las herramientas que usan la API REST). El token no viaja de vuelta al plugin ni se escribe en logs.
+2. **Dias que le quedan al token.** El plugin muestra una linea con "quedan N dias" (amarillo con 7 o menos,
+   rojo si vencio). **Figma no informa la fecha de vencimiento de un token**, por eso al pegarlo eliges el mismo
+   plazo que elegiste en Figma (30, 60, 90 dias, 1 dia o sin vencimiento). Se guarda como `SONDA_TOKEN_EXPIRES=AAAA-MM-DD`
+   en el `.env`. Para renovar: crea el token nuevo en Figma, pegalo y elige el plazo.
+3. **Configurar Claude Desktop y Claude Code.** El boton escribe la configuracion por ti:
+   - Claude Desktop: agrega `sonda-mcp-connect` a `claude_desktop_config.json` (guarda copia `.sonda.bak`, conserva
+     tus otros servidores y no toca un archivo que no sea JSON valido). Usa la ruta absoluta de `node`.
+   - Claude Code: ejecuta `claude mcp add --scope user ...`.
+   - Crea el `.env` vacio si no existe (`node --env-file` falla si falta).
+
+### Limite importante
+
+El plugin solo puede hablar con un servidor que **ya esta corriendo**, y el servidor solo corre si Claude lo arranca.
+Por eso la primera configuracion se hace con `npm run setup:clients`; despues el boton del plugin sirve para
+revisar el estado y repararla (por ejemplo si mueves la carpeta).
+
+### Seguridad
+
+- Guardar token y configurar clientes solo se acepta de un socket que ya envio `FILE_INFO` (se comporta como el plugin).
+  El servidor sigue aceptando conexiones locales sin origen o con origen `null`, asi que otro programa de tu equipo
+  podria imitarlo: no es peor que antes (puede leer el `.env`), pero sigue pendiente el token compartido del punto 6.
+- Si hay varias instancias del servidor (puertos 9223-9232), el plugin envia el token a todas; las que no esten
+  conectadas lo leeran del `.env` al reiniciarse.
+
+### Estado de la prueba
+
+- Compilado y 14 pruebas nuevas pasan (`tests/sonda-config.test.ts`); servidor arrancado y consultado por WebSocket.
+- **No probado**: interfaz del plugin dentro de Figma, registro real en Claude Code / Claude Desktop, ni Windows con
+  Claude Desktop de la Microsoft Store.
+- Archivos nuevos: `src/core/sonda-config.ts`, `scripts/setup-clients.mjs`. Parches pequenos en
+  `src/core/websocket-server.ts` (mensajes `SONDA_*`), `src/local.ts` (un `on("sondaRequest")`) y `figma-desktop-bridge/ui.html`.
+  Al traer cambios del original, revisa que sigan ahi.
+- El servidor copia el plugin a `~/.figma-console-mcp/plugin` cada vez que arranca: si importas el plugin desde esa
+  carpeta, arrancar esta rama la sobrescribe con la version nueva.
