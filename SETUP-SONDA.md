@@ -171,4 +171,4 @@ y Claude Code; al final imprime lo que falta (reiniciar Claude, importar el mani
 `node scripts/instalar.mjs --sin-clientes` hace todo menos tocar la configuracion de Claude.
 Si abres el plugin y no encuentra ningun servidor durante 12 segundos, muestra un aviso apuntando a estos archivos.
 
-Guia completa para probar esta rama en casa, historial y pendientes: `docs/NOTAS-PRUEBA-CASA.md`.
+Pasos cortos: `docs/PASOS-CASA.md`. Guia completa para probar esta rama en casa, historial y pendientes: `docs/NOTAS-PRUEBA-CASA.md`.
