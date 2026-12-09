@@ -27,3 +27,8 @@ Before any release, read `.notes/RELEASING.md` and follow all five phases. Run `
 - Tool registration: `registerXxxTools(server, getFigmaAPI, ...)` pattern in `src/tools/`
 - Desktop Bridge: WebSocket (`src/core/websocket-server.ts`)
 - Schema compatibility: No `z.any()` — Gemini requires strictly typed Zod schemas
+
+## Sonda (fork)
+
+- Setup y notas: `SETUP-SONDA.md`. Rama de prueba `feature/token-y-config-claude`: **leer primero `docs/NOTAS-PRUEBA-CASA.md`**
+  (que se hizo, que falta probar, reglas del usuario). No tocar `main` ni borrar la instalacion actual sin su aprobacion.
