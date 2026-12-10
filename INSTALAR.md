@@ -7,18 +7,39 @@ en la carpeta anterior.
 
 ## 1. Clonar
 
-En PowerShell (Windows) o Terminal (Mac), en la carpeta donde quieras dejarlo:
+Los comandos usan `$HOME`, que es la carpeta del usuario de cada equipo (en Windows `C:\Users\<usuario>`, en Mac
+`/Users/<usuario>`). Copialos tal cual: no hay que escribir ningun nombre.
+
+Windows (PowerShell):
+
+```powershell
+New-Item -ItemType Directory -Force "$HOME\dev" | Out-Null
+git clone https://github.com/rlunasanchez/sonda-mcp-connect.git "$HOME\dev\sonda-mcp-connect"
+```
+
+Mac (Terminal):
 
 ```bash
-git clone https://github.com/rlunasanchez/sonda-mcp-connect.git
+mkdir -p "$HOME/dev"
+git clone https://github.com/rlunasanchez/sonda-mcp-connect.git "$HOME/dev/sonda-mcp-connect"
 ```
 
 ## 2. Instalar
 
-Entra en la carpeta `sonda-mcp-connect` y haz doble clic en:
+Windows:
 
-- Windows: `instalar.bat`
-- Mac: `instalar.command` (la primera vez, clic derecho > Abrir)
+```powershell
+& "$HOME\dev\sonda-mcp-connect\instalar.bat"
+```
+
+Mac:
+
+```bash
+"$HOME/dev/sonda-mcp-connect/instalar.command"
+```
+
+Tambien vale abrir la carpeta y hacer doble clic en el archivo (en Mac, la primera vez, clic derecho > Abrir).
+El instalador detecta solo el usuario y la carpeta donde esta.
 
 Instala, compila, crea `.env` y registra Claude. Debe decir "Configurado" en Claude Desktop y Claude Code.
 Si Claude Code dice que no encuentra `claude`, ejecuta `npm run setup:clients` en una terminal donde `claude` funcione.
@@ -40,7 +61,7 @@ Elige `sonda-mcp-connect` > **Reconnect**. Debe quedar conectado.
 ## 5. Importar el plugin en Figma
 
 En Figma Desktop: **Plugins > Development > Import plugin from manifest**. Pega la ruta, que el instalador deja
-copiada (es `figma-desktop-bridge/manifest.json` dentro de la carpeta).
+copiada con el usuario de ese equipo (es `dev/sonda-mcp-connect/figma-desktop-bridge/manifest.json`).
 
 ## 6. Ejecutar el plugin
 
