@@ -12,7 +12,7 @@ actual hasta que Rodrigo diga que esta rama funciona. Para volver atras: `git ch
 El token de Figma nunca va en un chat ni en un archivo versionado: vive solo en `.env`.
 
 ### Preparacion (una vez)
-1. Necesitas Node 20.6 o mas nuevo (`node -v`), Git, Figma Desktop y Claude Code.
+1. Necesitas Node 22.13 o mas nuevo (`node -v`), Git, Figma Desktop y Claude Code.
 2. Descarga la rama en una **carpeta nueva** (para no pisar la que funciona; fuera de OneDrive/iCloud/Dropbox):
    ```bash
    git clone https://github.com/rlunasanchez/sonda-mcp-connect.git sonda-prueba

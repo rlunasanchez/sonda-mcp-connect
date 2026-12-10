@@ -29,7 +29,7 @@ claude mcp add --scope user sonda-mcp-connect -- node --env-file=C:\Users\<you>\
 `--scope user` makes the server available in every folder (without it, it only exists in the folder where you ran
 the command, and the skill would not see it when you work in another project folder).
 
-`--env-file` (Node 20.6 or newer) makes Node read the token from `.env`, so the token never goes into the
+`--env-file` (Node 22.13 or newer) makes Node read the token from `.env`, so the token never goes into the
 Claude Code configuration. The flag must come before the path to `dist/local.js`. Create the `.env` first (next step).
 
 Check it with `/mcp` inside Claude Code: `sonda-mcp-connect` must appear as connected.

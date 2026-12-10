@@ -163,7 +163,7 @@ export class BrowserManager {
 	 * Check if browser is running
 	 */
 	isRunning(): boolean {
-		return this.browser !== null && this.browser.isConnected();
+		return this.browser !== null && this.browser.connected;
 	}
 
 	/**

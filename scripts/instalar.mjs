@@ -17,7 +17,7 @@ const die = (msg) => {
 
 step(1, "Comprobando Node");
 const [major, minor] = process.versions.node.split(".").map(Number);
-if (major < 20 || (major === 20 && minor < 6)) die(`Hace falta Node 20.6 o mas nuevo (tienes ${process.versions.node}). Descargalo en https://nodejs.org`);
+if (major < 22 || (major === 22 && minor < 13)) die(`Hace falta Node 22.13 o mas nuevo (tienes ${process.versions.node}). Descargalo en https://nodejs.org`);
 console.log(`Node ${process.versions.node}: ok`);
 
 step(2, "Instalando dependencias");
@@ -48,6 +48,9 @@ else {
 }
 
 const manifest = join(root, "figma-desktop-bridge", "manifest.json");
+// Leaves the manifest path ready to paste into Figma.
+const clip = { win32: "clip", darwin: "pbcopy" }[process.platform];
+if (clip && spawnSync(clip, { input: manifest }).status === 0) console.log("\nRuta del manifest copiada al portapapeles.");
 console.log(`
 ------------------------------------------------------------
 LISTO. Falta lo que solo puedes hacer tu:

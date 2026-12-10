@@ -1,0 +1,3 @@
+# SONDA: los instaladores necesitan su fin de linea propio en cada sistema
+*.command text eol=lf
+*.bat text eol=crlf
