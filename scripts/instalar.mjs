@@ -55,7 +55,7 @@ console.log(`
 ------------------------------------------------------------
 LISTO. Falta lo que solo puedes hacer tu:
  1. Cierra Claude Desktop del todo (tambien en la bandeja) y abrelo de nuevo.
-    En Claude Code abre una sesion nueva.
+    En Claude Code escribe /mcp, elige sonda-mcp-connect y pulsa Reconnect.
  2. En Figma: Plugins > Development > Import plugin from manifest:
     ${manifest}
  3. Ejecuta el plugin, pulsa "+" y luego "Token y Claude" para pegar tu token.

@@ -30,5 +30,4 @@ Before any release, read `.notes/RELEASING.md` and follow all five phases. Run `
 
 ## Sonda (fork)
 
-- Setup y notas: `SETUP-SONDA.md`. Rama de prueba `feature/token-y-config-claude`: **leer primero `docs/NOTAS-PRUEBA-CASA.md`**
-  (que se hizo, que falta probar, reglas del usuario). No tocar `main` ni borrar la instalacion actual sin su aprobacion.
+- Instalacion: `docs/PASOS-CASA.md`. Setup: `SETUP-SONDA.md`. Historial: `docs/NOTAS-PRUEBA-CASA.md`.

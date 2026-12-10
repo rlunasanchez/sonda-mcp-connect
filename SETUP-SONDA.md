@@ -105,23 +105,9 @@ Un nombre mal escrito se avisa por stderr (`[sonda] SONDA_TOOLS: no such tool(s)
 `src/core/tool-profiles.ts` y se engancha con una linea en `createMcpServer()` de `src/local.ts`
 (al traer cambios del original, revisa que esa linea siga ahi).
 
-## 8. Rama `feature/token-y-config-claude` (copia de prueba)
+## 8. Token y Claude desde el plugin
 
-**Esta rama es una copia de trabajo. `main` no se ha tocado y sigue siendo la version que funciona.**
-No borrar `main` ni la instalacion actual hasta probar esta rama en casa. Para volver atras basta
-`git checkout main` (y `npm run build:local`).
-
-Probar la rama en casa:
-
-```bash
-git fetch origin
-git checkout feature/token-y-config-claude
-npm ci && npm run build:local
-npm run setup:clients        # registra el servidor en Claude Desktop y Claude Code (una sola vez)
-```
-
-Reinicia Claude Desktop (cerrarlo del todo) y abre una sesion nueva de Claude Code. Despues, en Figma:
-abre el plugin, pulsa `+` y luego **Token y Claude**.
+Instalacion en un equipo nuevo: `docs/PASOS-CASA.md`.
 
 ### Que anade
 
@@ -163,7 +149,7 @@ revisar el estado y repararla (por ejemplo si mueves la carpeta).
 - El servidor copia el plugin a `~/.figma-console-mcp/plugin` cada vez que arranca: si importas el plugin desde esa
   carpeta, arrancar esta rama la sobrescribe con la version nueva.
 
-### Instalacion en un paso (rama `feature/token-y-config-claude`)
+### Instalacion en un paso
 
 Windows: doble clic en `instalar.bat`. macOS: doble clic en `instalar.command` (la primera vez, clic derecho > Abrir).
 O desde la terminal: `npm run instalar`. Comprueba Node, instala, compila, crea el `.env` y registra Claude Desktop
@@ -171,4 +157,4 @@ y Claude Code; al final imprime lo que falta (reiniciar Claude, importar el mani
 `node scripts/instalar.mjs --sin-clientes` hace todo menos tocar la configuracion de Claude.
 Si abres el plugin y no encuentra ningun servidor durante 12 segundos, muestra un aviso apuntando a estos archivos.
 
-Pasos cortos: `docs/PASOS-CASA.md`. Guia completa para probar esta rama en casa, historial y pendientes: `docs/NOTAS-PRUEBA-CASA.md`.
+Pasos cortos: `docs/PASOS-CASA.md`. Historial y pendientes: `docs/NOTAS-PRUEBA-CASA.md`.
