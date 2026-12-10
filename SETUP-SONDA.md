@@ -116,7 +116,7 @@ Instalacion en un equipo nuevo: `docs/PASOS-CASA.md`.
    sin reiniciar (las herramientas que usan la API REST). El token no viaja de vuelta al plugin ni se escribe en logs.
 2. **Dias que le quedan al token.** El plugin muestra una linea con "quedan N dias" (amarillo con 7 o menos,
    rojo si vencio). **Figma no informa la fecha de vencimiento de un token**, por eso al pegarlo eliges el mismo
-   plazo que elegiste en Figma (30, 60, 90 dias, 1 dia o sin vencimiento). Se guarda como `SONDA_TOKEN_EXPIRES=AAAA-MM-DD`
+   plazo que elegiste en Figma (1, 7, 30 o 90 dias). Se guarda como `SONDA_TOKEN_EXPIRES=AAAA-MM-DD`
    en el `.env`. Para renovar: crea el token nuevo en Figma, pegalo y elige el plazo.
 3. **Configurar Claude Desktop y Claude Code.** El boton escribe la configuracion por ti:
    - Claude Desktop: agrega `sonda-mcp-connect` a `claude_desktop_config.json` (guarda copia `.sonda.bak`, conserva
