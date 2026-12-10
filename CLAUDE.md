@@ -30,4 +30,4 @@ Before any release, read `.notes/RELEASING.md` and follow all five phases. Run `
 
 ## Sonda (fork)
 
-- Instalacion: `docs/PASOS-CASA.md`. Setup: `SETUP-SONDA.md`. Historial: `docs/NOTAS-PRUEBA-CASA.md`.
+- Instalacion: `INSTALAR.md`. Setup: `SETUP-SONDA.md`. Historial: `docs/NOTAS-PRUEBA-CASA.md`.

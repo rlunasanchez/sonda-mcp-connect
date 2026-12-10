@@ -107,7 +107,7 @@ Un nombre mal escrito se avisa por stderr (`[sonda] SONDA_TOOLS: no such tool(s)
 
 ## 8. Token y Claude desde el plugin
 
-Instalacion en un equipo nuevo: `docs/PASOS-CASA.md`.
+Instalacion en un equipo nuevo: `INSTALAR.md`.
 
 ### Que anade
 
@@ -157,4 +157,4 @@ y Claude Code; al final imprime lo que falta (reiniciar Claude, importar el mani
 `node scripts/instalar.mjs --sin-clientes` hace todo menos tocar la configuracion de Claude.
 Si abres el plugin y no encuentra ningun servidor durante 12 segundos, muestra un aviso apuntando a estos archivos.
 
-Pasos cortos: `docs/PASOS-CASA.md`. Historial y pendientes: `docs/NOTAS-PRUEBA-CASA.md`.
+Pasos cortos: `INSTALAR.md`. Historial y pendientes: `docs/NOTAS-PRUEBA-CASA.md`.

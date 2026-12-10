@@ -1,6 +1,6 @@
 # Notas de la rama `feature/token-y-config-claude` (historico)
 
-> **2026-12-10:** probado e integrado en `main`. Para instalar usa `docs/PASOS-CASA.md`; las reglas de abajo sobre
+> **2026-12-10:** probado e integrado en `main`. Para instalar usa `INSTALAR.md`; las reglas de abajo sobre
 > no tocar `main` y las pruebas pendientes eran de la etapa de prueba.
 
 Escrito el 2026-12-09 en el equipo del escritorio. Si eres Claude y lees esto en casa: aqui esta todo lo que se pidio,
