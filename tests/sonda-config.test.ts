@@ -58,6 +58,13 @@ describe("setToken", () => {
 		expect(readFileSync(envFile, "utf8")).toContain("SONDA_TOKEN_EXPIRES=2027-01-08");
 		expect(env.FIGMA_ACCESS_TOKEN).toBe(TOKEN);
 	});
+	it("counts calendar days on the local clock, even late at night", async () => {
+		for (const time of ["00:00:00", "23:30:00"]) {
+			const at = Date.parse(`2026-12-09T${time}`);
+			const r = await setToken({ token: TOKEN, days: 1 }, { envFile: join(tmp(), ".env"), env: {}, now: at, validate: okUser });
+			expect(r.token).toEqual({ hasToken: true, expiresAt: "2026-12-10", daysLeft: 1 });
+		}
+	});
 	it("saves nothing when Figma rejects the token", async () => {
 		const envFile = join(tmp(), ".env");
 		const r = await setToken({ token: TOKEN, days: 30 }, { envFile, env: {}, now, validate: async () => null });

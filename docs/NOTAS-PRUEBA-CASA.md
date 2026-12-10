@@ -25,7 +25,7 @@ El token de Figma nunca va en un chat ni en un archivo versionado: vive solo en 
    Claude Desktop y Claude Code. Debe terminar con "Configurado" en ambos. Si Claude Code dice que no encuentra
    `claude`, ejecuta `npm run setup:clients` en una terminal normal donde `claude` funcione.
 4. Crea el token en Figma (Settings > Security > Personal access tokens), con los permisos minimos, y **anota el plazo**
-   que elijas (30, 60 o 90 dias). No lo pegues en ningun chat.
+   que elijas (1, 7, 30 o 90 dias). No lo pegues en ningun chat.
 5. Opcional: en `.env` pon `SONDA_TOOLS=esencial` (menos tokens por conversacion). Para `figma_get_comments`:
    `SONDA_TOOLS=esencial,figma_get_comments`.
 
@@ -99,7 +99,7 @@ Escribir token y configurar clientes solo se acepta de un socket que ya envio `F
 ## 4. Decisiones y por que
 
 - **Expiracion introducida por el usuario**: la API de Figma no informa cuando vence un token personal. Se guarda
-  `SONDA_TOKEN_EXPIRES=AAAA-MM-DD` en `.env` segun el plazo elegido al pegar el token (30/60/90/1 dia/sin vencimiento).
+  `SONDA_TOKEN_EXPIRES=AAAA-MM-DD` en `.env` segun el plazo elegido al pegar el token (1/7/30/90 dias).
 - **El plugin no puede configurar Claude por si solo**: corre aislado en Figma (no escribe archivos ni ejecuta comandos)
   y solo habla con un servidor ya corriendo; el servidor lo arranca Claude. Por eso el primer registro lo hace el
   instalador (`instalar`/`setup:clients`) y el boton del plugin sirve despues para consultar y reparar. Una alternativa

@@ -59,12 +59,20 @@ export interface TokenStatus {
 	daysLeft: number | null;
 }
 
+/** The calendar date on the user's clock (not UTC), as YYYY-MM-DD. */
+function localDate(d: Date): string {
+	const pad = (n: number) => String(n).padStart(2, "0");
+	return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+}
+
 export function getTokenStatus(env: NodeJS.ProcessEnv = process.env, now = Date.now()): TokenStatus {
 	const hasToken = !!env[TOKEN_KEY]?.trim();
 	const raw = env[EXPIRES_KEY]?.trim();
-	const end = raw && /^\d{4}-\d{2}-\d{2}$/.test(raw) ? Date.parse(`${raw}T23:59:59`) : Number.NaN;
+	const end = raw && /^\d{4}-\d{2}-\d{2}$/.test(raw) ? Date.parse(raw) : Number.NaN;
 	if (!Number.isFinite(end)) return { hasToken, expiresAt: null, daysLeft: null };
-	return { hasToken, expiresAt: raw as string, daysLeft: Math.floor((end - now) / DAY_MS) };
+	// Date-only strings parse as UTC midnight, so both sides are whole calendar days (DST-safe).
+	const today = Date.parse(localDate(new Date(now)));
+	return { hasToken, expiresAt: raw as string, daysLeft: Math.round((end - today) / DAY_MS) };
 }
 
 export interface SetTokenInput {
@@ -104,7 +112,12 @@ export async function setToken(
 	}
 
 	if (token) upsertEnvVar(file, TOKEN_KEY, token);
-	const expires = days === null ? "" : new Date(now + days * DAY_MS).toISOString().slice(0, 10);
+	let expires = "";
+	if (days !== null) {
+		const end = new Date(now);
+		end.setDate(end.getDate() + days);
+		expires = localDate(end);
+	}
 	upsertEnvVar(file, EXPIRES_KEY, expires);
 	if (token) env[TOKEN_KEY] = token;
 	env[EXPIRES_KEY] = expires;

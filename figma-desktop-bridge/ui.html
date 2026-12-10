@@ -556,11 +556,10 @@
       <div class="sonda-hint">Token de Figma (se guarda solo en el .env de tu equipo)</div>
       <input type="password" id="sonda-token" placeholder="Pega el token nuevo (figd_…)" autocomplete="off" spellcheck="false" aria-label="Token de Figma" />
       <select id="sonda-days" aria-label="Vencimiento del token">
-        <option value="30">Vence en 30 dias</option>
-        <option value="60">Vence en 60 dias</option>
-        <option value="90">Vence en 90 dias</option>
         <option value="1">Vence en 1 dia</option>
-        <option value="none">Sin vencimiento</option>
+        <option value="7">Vence en 7 dias</option>
+        <option value="30" selected>Vence en 30 dias</option>
+        <option value="90">Vence en 90 dias</option>
       </select>
       <div class="sonda-hint">Usa el mismo plazo que elegiste en Figma: Figma no informa la fecha de vencimiento.</div>
       <button id="sonda-save" onclick="sondaSaveToken()">Guardar token</button>
