@@ -17,8 +17,6 @@
 	],
 	"scripts": {
 		"prepublishOnly": "npm run build",
-		"deploy": "wrangler deploy",
-		"dev": "wrangler dev",
 		"dev:local": "tsx src/local.ts",
 		"build": "npm run build:local && npm run build:cloudflare && npm run build:apps",
 		"build:apps": "cross-env APP_NAME=token-browser vite build && cross-env APP_NAME=design-system-dashboard vite build",
@@ -27,13 +25,11 @@
 		"setup:clients": "node scripts/setup-clients.mjs",
 		"build:local": "tsc -p tsconfig.local.json && node -e \"require('fs').chmodSync('dist/local.js', 0o755)\"",
 		"build:cloudflare": "tsc -p tsconfig.cloudflare.json",
-		"start": "wrangler dev",
 		"test": "jest",
 		"test:watch": "jest --watch",
 		"test:coverage": "jest --coverage",
 		"format": "biome format --write",
 		"lint:fix": "biome lint --fix",
-		"cf-typegen": "wrangler types",
 		"type-check": "tsc --noEmit"
 	},
 	"keywords": [
@@ -85,8 +81,7 @@
 		"tsx": "^4.23.15",
 		"typescript": "5.9.3",
 		"vite": "^8.4.2",
-		"vite-plugin-singlefile": "^2.3.4",
-		"wrangler": "^4.172.1"
+		"vite-plugin-singlefile": "^2.3.4"
 	},
 	"overrides": {
 		"glob": "^15.0.3",
@@ -96,7 +91,6 @@
 	},
 	"allowScripts": {
 		"esbuild@0.28.2": true,
-		"workerd@1.20261207.1": true,
 		"@parcel/watcher@2.6.0": true,
 		"core-js-pure": false
 	}
