@@ -86,3 +86,5 @@ lee los componentes de este archivo de Figma
 ## Si algo falla
 
 Anota en que paso fue y el mensaje exacto.
+
+Manual completo (uso, actualizar, desinstalar y problemas frecuentes): `MANUAL.md`.
