@@ -75,6 +75,38 @@ export function getTokenStatus(env: NodeJS.ProcessEnv = process.env, now = Date.
 	return { hasToken, expiresAt: raw as string, daysLeft: Math.round((end - today) / DAY_MS) };
 }
 
+/**
+ * The stored date cannot tell whether the token was revoked, so ask Figma.
+ * "unknown" (offline, rate limit, server error) must not be reported as revoked.
+ */
+export async function checkToken(token: string, fetchImpl: typeof fetch = fetch): Promise<"valid" | "rejected" | "unknown"> {
+	try {
+		const res = await fetchImpl("https://api.figma.com/v1/me", {
+			headers: { "X-Figma-Token": token },
+			signal: AbortSignal.timeout(5000),
+		});
+		if (res.ok) return "valid";
+		if (res.status === 401) return "rejected";
+		if (res.status !== 403) return "unknown";
+		// 403 also means "valid token without the current_user:read scope".
+		return /invalid token|token expired/i.test(await res.text()) ? "rejected" : "valid";
+	} catch {
+		return "unknown";
+	}
+}
+
+/** getTokenStatus plus what Figma says about the token right now. */
+export async function verifyTokenStatus(
+	env: NodeJS.ProcessEnv = process.env,
+	fetchImpl: typeof fetch = fetch,
+): Promise<TokenStatus & { check?: "valid" | "rejected" | "unknown" }> {
+	const status = getTokenStatus(env);
+	const token = env[TOKEN_KEY]?.trim();
+	// Only personal access tokens (figd_) are checked, same as when saving.
+	if (!token?.startsWith("figd_")) return status;
+	return { ...status, check: await checkToken(token, fetchImpl) };
+}
+
 export interface SetTokenInput {
 	/** New token; omit to only change the expiry of the token already in .env. */
 	token?: string;
@@ -247,12 +279,24 @@ export async function handleSondaRequest(req: SondaRequest, onTokenChanged: () =
 			} catch (e) {
 				desktop = { configured: false, detail: String(e) };
 			}
-			return { token: getTokenStatus(), desktop, code: await codeStatus() };
+			const [token, code] = await Promise.all([verifyTokenStatus(), codeStatus()]);
+			return { token, desktop, code };
 		}
+		// Polled by the plugin; unlike GET_STATUS it does not spawn the Claude CLI.
+		case "SONDA_GET_TOKEN":
+			return { token: await verifyTokenStatus() };
 		case "SONDA_SET_TOKEN": {
 			if (!req.identified) return { ok: false, error: "Conexion no identificada" };
 			const days = req.data?.days === null ? null : Number(req.data?.days);
-			const result = await setToken({ token: typeof req.data?.token === "string" ? req.data.token : undefined, days });
+			const newToken = typeof req.data?.token === "string" ? req.data.token.trim() : "";
+			if (!newToken) {
+				// Changing only the term must not make a revoked token look valid again.
+				const current = await verifyTokenStatus();
+				if (current.check === "rejected") {
+					return { ok: false, error: "El token guardado ya no sirve: pega uno nuevo.", token: current };
+				}
+			}
+			const result = await setToken({ token: newToken || undefined, days });
 			if (result.ok) onTokenChanged();
 			return result;
 		}

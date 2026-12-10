@@ -542,7 +542,7 @@
         </svg>
         Activity
       </button>
-      <button class="sub-btn" id="sonda-toggle" onclick="toggleRow('sonda-panel', 'sonda-toggle'); autoResize();" aria-expanded="false" aria-controls="sonda-panel">Token y Claude</button>
+      <button class="sub-btn" id="sonda-toggle" onclick="toggleRow('sonda-panel', 'sonda-toggle'); sondaRefresh(); autoResize();" aria-expanded="false" aria-controls="sonda-panel">Token y Claude</button>
       <button class="icon-btn" id="copy-log-btn" onclick="copyLogToClipboard()" title="Copy activity to clipboard" aria-label="Copy activity to clipboard" style="display:none">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
           <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/>
@@ -1893,6 +1893,12 @@
       try { sondaSend(socket, 'SONDA_GET_STATUS', {}); } catch (e) { /* non-critical */ }
     };
 
+    // Asked again every time the panel is toggled: the token may have been revoked meanwhile.
+    function sondaRefresh() {
+      var sockets = sondaLiveSockets();
+      if (sockets.length) window.__sondaRequestStatus(sockets[0]);
+    }
+
     function sondaSetResult(text, cls) {
       var el = document.getElementById('sonda-result');
       el.textContent = text || '';
@@ -1904,10 +1910,12 @@
       if (!t) return;
       var cls = 'ok', text;
       if (!t.hasToken) { cls = 'bad'; text = 'Sin token de Figma: abre “+” → Token y Claude'; }
+      else if (t.check === 'rejected') { cls = 'bad'; text = 'Figma rechaza el token (revocado o vencido): pega uno nuevo'; }
       else if (t.daysLeft === null) { text = t.expiresAt === null ? 'Token guardado (sin fecha de vencimiento registrada)' : ''; }
       else if (t.daysLeft < 0) { cls = 'bad'; text = 'Token vencido hace ' + (-t.daysLeft) + (t.daysLeft === -1 ? ' dia' : ' dias') + ': pega uno nuevo'; }
       else if (t.daysLeft === 0) { cls = 'bad'; text = 'El token vence hoy'; }
       else { cls = t.daysLeft <= 7 ? 'warn' : 'ok'; text = 'Token vigente: quedan ' + t.daysLeft + (t.daysLeft === 1 ? ' dia' : ' dias') + ' (vence ' + t.expiresAt + ')'; }
+      if (t.check === 'unknown') { cls = 'warn'; text += ' · sin comprobar con Figma'; }
       line.className = 'sonda-line shown ' + cls;
       line.textContent = text;
       autoResize();
@@ -1920,7 +1928,9 @@
 
     window.__sondaOnResult = function(msg) {
       var d = msg.data || {};
-      if (msg.type === 'SONDA_GET_STATUS_RESULT') {
+      if (msg.type === 'SONDA_GET_TOKEN_RESULT') {
+        sondaRenderToken(d.token);
+      } else if (msg.type === 'SONDA_GET_STATUS_RESULT') {
         sondaRenderToken(d.token);
         sondaRenderClients(d.desktop, d.code);
       } else if (msg.type === 'SONDA_SET_TOKEN_RESULT') {
@@ -1930,6 +1940,7 @@
           sondaRenderToken(d.token);
           sondaSetResult('Token guardado en .env. Reinicia Claude si ya estaba abierto.', 'ok');
         } else {
+          if (d.token && d.token.check) sondaRenderToken(d.token);
           sondaSetResult(d.error || 'No se pudo guardar', 'bad');
         }
       } else if (msg.type === 'SONDA_CONFIGURE_CLIENTS_RESULT') {
@@ -1940,6 +1951,12 @@
           (d.desktop && d.desktop.configured && d.code && d.code.configured) ? 'ok' : 'bad');
       }
     };
+
+    // A token can be revoked while the plugin stays open: ask Figma again every 30 s.
+    setInterval(function() {
+      var sockets = sondaLiveSockets();
+      if (sockets.length) sondaSend(sockets[0], 'SONDA_GET_TOKEN', {});
+    }, 30000);
 
     // First-use help: no server found for 12 s (and not paused on purpose) -> explain how to install.
     var sondaNoServerSince = null;

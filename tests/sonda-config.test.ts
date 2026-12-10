@@ -2,6 +2,8 @@ import { mkdtempSync, readFileSync, writeFileSync, existsSync } from "fs";
 import { tmpdir } from "os";
 import { join } from "path";
 import {
+	checkToken,
+	verifyTokenStatus,
 	configureDesktop,
 	desktopStatus,
 	getTokenStatus,
@@ -84,6 +86,30 @@ describe("setToken", () => {
 	});
 	it("needs a token when none is stored", async () => {
 		expect((await setToken({ days: 60 }, { envFile: join(tmp(), ".env"), env: {} })).ok).toBe(false);
+	});
+});
+
+describe("verifyTokenStatus", () => {
+	const reply = (status: number, err = "") =>
+		(async () => ({ ok: status === 200, status, text: async () => err })) as unknown as typeof fetch;
+
+	it("tells a revoked token apart from a working one", async () => {
+		expect(await checkToken(TOKEN, reply(200))).toBe("valid");
+		expect(await checkToken(TOKEN, reply(401, "Invalid token"))).toBe("rejected");
+		expect(await checkToken(TOKEN, reply(403, "Token expired"))).toBe("rejected");
+		expect(await checkToken(TOKEN, reply(403, "Invalid scope(s)"))).toBe("valid");
+	});
+	it("does not call a token revoked when Figma cannot answer", async () => {
+		const offline = (async () => {
+			throw new Error("offline");
+		}) as unknown as typeof fetch;
+		expect(await checkToken(TOKEN, offline)).toBe("unknown");
+		expect(await checkToken(TOKEN, reply(500))).toBe("unknown");
+	});
+	it("adds the check to the stored status", async () => {
+		const env = { FIGMA_ACCESS_TOKEN: TOKEN, SONDA_TOKEN_EXPIRES: "2099-01-01" };
+		expect((await verifyTokenStatus(env, reply(401))).check).toBe("rejected");
+		expect((await verifyTokenStatus({}, reply(401))).check).toBeUndefined();
 	});
 });
 
