@@ -62,7 +62,11 @@ LISTO. Falta lo que solo puedes hacer tu:
     Si el plugin dice "Primera vez... ejecuta instalar" y ya lo ejecutaste, solo falta este paso.
  3. En Figma: Plugins > Development > Import plugin from manifest:
     ${manifest}
- 4. Ejecuta el plugin, pulsa "+" y luego "Token y Claude" para pegar tu token.
- 5. Pidele a Claude que lea los componentes.
+ 4. Genera tu token en Figma: Settings > Security > Personal access tokens > Generate new token.
+    Elige el plazo (1, 7, 30 o 90 dias) y copialo: Figma lo muestra una sola vez.
+    No lo pegues en ningun chat.
+ 5. Ejecuta el plugin, pulsa "+" y luego "Token y Claude". Pega el token, elige el mismo plazo
+    que en Figma y pulsa "Guardar token".
+ 6. Pidele a Claude que lea los componentes.
 ------------------------------------------------------------`);
 process.exit(r.desktop.configured && r.code.configured ? 0 : 2);
