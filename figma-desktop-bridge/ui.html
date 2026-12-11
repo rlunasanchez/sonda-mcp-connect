@@ -474,10 +474,6 @@
     .sonda-panel button:disabled { opacity: 0.5; cursor: default; }
     .sonda-panel .sonda-hint { color: var(--figma-color-text-secondary); line-height: 1.4; }
     .sonda-panel .sonda-result { min-height: 12px; }
-    .sonda-foot { font-size: 10px; color: var(--figma-color-text-secondary); border-top: 1px solid var(--figma-color-border); padding: 4px 4px 0; }
-    .sonda-foot summary { cursor: pointer; font-weight: 500; }
-    .sonda-foot ol { margin: 4px 0 0 14px; padding: 0; line-height: 1.45; }
-    .sonda-foot code { font-family: inherit; font-weight: 600; color: var(--figma-color-text); }
   </style>
 </head>
 <body>
@@ -575,19 +571,6 @@
     <!-- Activity panel (shown when Activity active) -->
     <div class="row log-panel" id="log-panel">
       <div class="log-entries" id="log-entries"></div>
-    </div>
-
-    <!-- SONDA: footer with the same steps as instalar.bat -->
-    <div class="sonda-foot">
-      <details ontoggle="autoResize()">
-        <summary>Sonda: pasos si el plugin no toma los cambios</summary>
-        <ol>
-          <li>Claude Desktop: ci&eacute;rralo del todo (tambi&eacute;n en la bandeja) y &aacute;brelo de nuevo.</li>
-          <li>Claude Code: escribe <code>/mcp</code>, haz clic en <code>sonda-mcp-connect</code> y luego en <code>Reconnect</code>.</li>
-          <li>Si no funciona, cierra Claude Code y &aacute;brelo de nuevo.</li>
-          <li>Token: bot&oacute;n <code>+</code> &rarr; <code>Token y Claude</code> &rarr; pega el token y <code>Guardar token</code>.</li>
-        </ol>
-      </details>
     </div>
   </div>
 

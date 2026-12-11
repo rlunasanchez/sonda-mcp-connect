@@ -31,38 +31,61 @@ Si no hay ningún Claude abierto, no hay servidor y el plugin no puede conectars
 ## 2. Requisitos
 
 - Node **22.13 o superior** (`node -v`)
+- Git (`git --version`)
 - Figma Desktop
 - Claude Desktop o Claude Code
 
 ## 3. Instalación
 
-Se entrega como zip (`sonda-mcp-connect.zip`); no hace falta Git.
+Los comandos usan `$HOME`, que es la carpeta del usuario de cada equipo. Se copian tal cual.
 
-### 3.1 Descomprimir
+### 3.1 Clonar
 
-Extrae el zip en `dev` dentro de tu carpeta de usuario, para que quede `C:\Users\<usuario>\dev\sonda-mcp-connect`
-(Mac: `/Users/<usuario>/dev/sonda-mcp-connect`). En Windows, clic derecho > **Extraer todo** y deja el destino en
-`...\dev`, sin añadir otro `\sonda-mcp-connect`. No lo dejes en Descargas ni en una carpeta temporal.
+Windows (PowerShell):
+
+```powershell
+New-Item -ItemType Directory -Force "$HOME\dev" | Out-Null
+git clone https://github.com/rlunasanchez/sonda-mcp-connect.git "$HOME\dev\sonda-mcp-connect"
+```
+
+Mac (Terminal):
+
+```bash
+mkdir -p "$HOME/dev"
+git clone https://github.com/rlunasanchez/sonda-mcp-connect.git "$HOME/dev/sonda-mcp-connect"
+```
 
 ### 3.2 Ejecutar el instalador
 
-Doble clic en `instalar.bat` (Windows) o `instalar.command` (Mac; la primera vez, clic derecho > Abrir).
+Windows:
+
+```powershell
+& "$HOME\dev\sonda-mcp-connect\instalar.bat"
+```
+
+Mac:
+
+```bash
+"$HOME/dev/sonda-mcp-connect/instalar.command"
+```
+
+También se puede hacer doble clic en el archivo (en Mac, la primera vez, clic derecho > Abrir).
 
 El instalador:
 
 1. Comprueba la versión de Node.
-2. Instala las dependencias (necesita internet).
+2. Instala las dependencias.
 3. Compila.
 4. Crea `.env` si no existe.
 5. Registra el servidor en Claude Desktop y Claude Code.
-6. Copia al portapapeles la ruta del `manifest.json` e imprime los pasos que faltan.
+6. Copia al portapapeles la ruta del `manifest.json`.
 
 Debe decir **"Configurado"** en Claude Desktop y en Claude Code.
 
 ### 3.3 Conectar Claude
 
 - **Claude Desktop:** ciérralo del todo (también el icono de la bandeja) y ábrelo de nuevo.
-- **Claude Code (Reconnect):** si el plugin no toma los cambios, escribe `/mcp`, haz clic en `sonda-mcp-connect` (marca verde) y luego en **Reconnect**. Hazlo cada vez que instales o actualices. Si no funciona, cierra Claude Code y ábrelo de nuevo.
+- **Claude Code:** en una sesión nueva o ya abierta, escribe `/mcp`, elige `sonda-mcp-connect` y pulsa **Reconnect**.
 
 ### 3.4 Importar el plugin en Figma
 
@@ -109,13 +132,25 @@ lee los componentes de este archivo de Figma
 
 ## 6. Actualizar
 
-Con una versión nueva del zip:
+Cierra todas las sesiones de Claude y ejecuta:
 
-1. Cierra todas las sesiones de Claude.
-2. Extrae el zip nuevo sobre `dev` (reemplaza los archivos; `.env` no está en el zip, así que tu token se conserva).
-3. Ejecuta `instalar.bat` (o `instalar.command`) otra vez.
-4. Abre Claude y haz **`/mcp` > `sonda-mcp-connect` > Reconnect**.
-5. En Figma, cierra y vuelve a abrir el plugin.
+Windows (PowerShell):
+
+```powershell
+cd "$HOME\dev\sonda-mcp-connect"
+git pull
+npm ci
+npm run build:local
+```
+
+Mac (Terminal):
+
+```bash
+cd "$HOME/dev/sonda-mcp-connect"
+git pull && npm ci && npm run build:local
+```
+
+Después abre Claude (o `/mcp` > Reconnect) y vuelve a abrir el plugin.
 
 ## 7. Desinstalar y reinstalar
 
@@ -153,8 +188,7 @@ Para reinstalar, vuelve a la [sección 3](#3-instalación).
 | El plugin dice "primera vez... haz doble clic en instalar.bat" | No hay ningún servidor corriendo. | Abre Claude o usa `/mcp` > Reconnect. Solo instala si nunca lo hiciste. |
 | `Cannot find module ...dist\local.js` | Claude está registrado con una carpeta que ya no existe. | En la carpeta actual: `npm run setup:clients`, y reinicia Claude. |
 | Guardas el token y no aparece en `.env` | El plugin habla con un servidor viejo de otra carpeta. | Cierra todas las sesiones de Claude, ábrelas de nuevo y guarda otra vez. |
-| El plugin sigue igual después de actualizar | El servidor abierto tiene el código anterior. | `/mcp` > `sonda-mcp-connect` > **Reconnect**, y cierra y abre el plugin. |
-| Figma abre un plugin viejo | Figma guarda plugins por id y conserva la entrada anterior. | Quítalo en Plugins > Development (`...` > Remove), cierra Figma del todo e impórtalo de nuevo. |
+| El plugin sigue igual después de actualizar | El servidor abierto tiene el código anterior. | `/mcp` > Reconnect y cierra y abre el plugin. |
 | No deja borrar la carpeta ("en uso") | Una terminal o un programa está dentro de ella. | Cierra esa terminal y borra de nuevo. |
 | Claude Code dice que no encuentra `claude` al instalar | `claude` no está en el PATH de esa ventana. | Ejecuta `npm run setup:clients` en una terminal donde `claude` funcione. |
 | `npm warn` al instalar | Es un aviso, no un error. | Los errores aparecen como `npm error`. No uses `npm audit fix --force`. |

@@ -1,65 +1,79 @@
 # Instalar Sonda MCP Connect (Windows o Mac)
 
-Se entrega como un **zip** (`sonda-mcp-connect.zip`). No hace falta Git ni descargar nada del repositorio.
+**Antes necesitas:** Node 22.13 o superior, Git, Figma Desktop y Claude (Desktop o Code).
 
-**Antes necesitas:** Node 22.13 o superior (`node -v`), Figma Desktop y Claude (Desktop o Code).
+**Si vas a reinstalar:** cierra primero todas las sesiones de Claude, para que no quede un servidor viejo guardando
+en la carpeta anterior.
 
-**Si vas a reinstalar:** cierra primero todas las sesiones de Claude, para que no quede un servidor viejo.
+## 1. Clonar
 
-## 1. Descomprimir
+Los comandos usan `$HOME`, que es la carpeta del usuario de cada equipo (en Windows `C:\Users\<usuario>`, en Mac
+`/Users/<usuario>`). Copialos tal cual: no hay que escribir ningun nombre.
 
-Extrae el zip en `dev` dentro de tu carpeta de usuario, para que quede:
+Windows (PowerShell):
 
-- Windows: `C:\Users\<usuario>\dev\sonda-mcp-connect`
-- Mac: `/Users/<usuario>/dev/sonda-mcp-connect`
+```powershell
+New-Item -ItemType Directory -Force "$HOME\dev" | Out-Null
+git clone https://github.com/rlunasanchez/sonda-mcp-connect.git "$HOME\dev\sonda-mcp-connect"
+```
 
-En Windows: clic derecho > **Extraer todo**, y en el destino deja `...\dev` (sin añadir otro `\sonda-mcp-connect`,
-porque el zip ya trae esa carpeta). No lo dejes en Descargas ni en una carpeta temporal: Claude guarda esa ruta.
+Mac (Terminal):
+
+```bash
+mkdir -p "$HOME/dev"
+git clone https://github.com/rlunasanchez/sonda-mcp-connect.git "$HOME/dev/sonda-mcp-connect"
+```
 
 ## 2. Instalar
 
-Abre la carpeta `sonda-mcp-connect` y haz doble clic en:
+Windows:
 
-- Windows: `instalar.bat` (si sale SmartScreen: **Más información > Ejecutar de todas formas**)
-- Mac: `instalar.command` (la primera vez, clic derecho > **Abrir**)
+```powershell
+& "$HOME\dev\sonda-mcp-connect\instalar.bat"
+```
 
-Instala dependencias (necesita internet), compila, crea `.env` y registra Claude. Debe decir **"Configurado"** en
-Claude Desktop y en Claude Code, y al final imprime estos mismos pasos. Deja copiada la ruta del `manifest.json`.
+Mac:
+
+```bash
+"$HOME/dev/sonda-mcp-connect/instalar.command"
+```
+
+Tambien vale abrir la carpeta y hacer doble clic en el archivo (en Mac, la primera vez, clic derecho > Abrir).
+El instalador detecta solo el usuario y la carpeta donde esta.
+
+Instala, compila, crea `.env` y registra Claude. Debe decir "Configurado" en Claude Desktop y Claude Code.
+Si Claude Code dice que no encuentra `claude`, ejecuta `npm run setup:clients` en una terminal donde `claude` funcione.
 
 ## 3. Reiniciar Claude Desktop
 
-Ciérralo del todo (también el icono de la bandeja) y ábrelo de nuevo.
+Cierralo del todo (tambien el icono de la bandeja) y abrelo de nuevo.
 
-## 4. Conectar Claude Code (Reconnect)
+## 4. Conectar Claude Code
 
-Si el plugin no toma los cambios, haz esto:
+En una sesion nueva o en una ya abierta, escribe:
 
-1. Escribe `/mcp`.
-2. Te aparece `sonda-mcp-connect` con una marca verde: haz clic.
-3. Haz clic en **Reconnect**.
+```
+/mcp
+```
 
-Se reconecta y se actualiza. Hazlo cada vez que instales o actualices. Si no funciona, cierra Claude Code y ábrelo
-de nuevo.
+Elige `sonda-mcp-connect` > **Reconnect**. Debe quedar conectado.
 
 ## 5. Importar el plugin en Figma
 
-Si ya tenías el plugin, quítalo antes (**Plugins > Development**, menú `...` > **Remove**) y cierra Figma del todo.
-
-Luego: **Plugins > Development > Import plugin from manifest** y elige el archivo
-`dev/sonda-mcp-connect/figma-desktop-bridge/manifest.json` (el archivo, no la carpeta).
+En Figma Desktop: **Plugins > Development > Import plugin from manifest**. Pega la ruta, que el instalador deja
+copiada con el usuario de ese equipo (es `dev/sonda-mcp-connect/figma-desktop-bridge/manifest.json`).
 
 ## 6. Ejecutar el plugin
 
-Ejecuta **Sonda MCP Connect Bridge**. Debe decir "Connected". Abajo del plugin hay una sección **Sonda** plegable
-con estos mismos pasos.
+Ejecuta **Sonda MCP Connect Bridge**. Debe decir "Connected".
 
 ## 7. Token
 
-1. Créalo en Figma: **Settings > Security > Personal access tokens**, con los permisos mínimos.
+1. Crealo en Figma: **Settings > Security > Personal access tokens**, con los permisos minimos.
 2. En el plugin: **+** > **Token y Claude**.
-3. Pégalo, elige el mismo plazo que en Figma (1, 7, 30 o 90 días) y pulsa **Guardar token**.
+3. Pegalo, elige el mismo plazo que en Figma (1, 7, 30 o 90 dias) y pulsa **Guardar token**.
 
-No pegues el token en ningún chat.
+No pegues el token en ningun chat.
 
 ## 8. Probar
 
@@ -71,6 +85,6 @@ lee los componentes de este archivo de Figma
 
 ## Si algo falla
 
-Anota en qué paso fue y el mensaje exacto.
+Anota en que paso fue y el mensaje exacto.
 
 Manual completo (uso, actualizar, desinstalar y problemas frecuentes): `MANUAL.md`.
