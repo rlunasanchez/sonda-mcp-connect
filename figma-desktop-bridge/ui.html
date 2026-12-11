@@ -474,6 +474,7 @@
     .sonda-panel button:disabled { opacity: 0.5; cursor: default; }
     .sonda-panel .sonda-hint { color: var(--figma-color-text-secondary); line-height: 1.4; }
     .sonda-panel .sonda-result { min-height: 12px; }
+    .sonda-foot { font-size: 10px; text-align: center; color: var(--figma-color-text-secondary); border-top: 1px solid var(--figma-color-border); padding: 4px 4px 0; }
   </style>
 </head>
 <body>
@@ -572,6 +573,9 @@
     <div class="row log-panel" id="log-panel">
       <div class="log-entries" id="log-entries"></div>
     </div>
+
+    <!-- SONDA: footer -->
+    <div class="sonda-foot">Sonda</div>
   </div>
 
   <script>
