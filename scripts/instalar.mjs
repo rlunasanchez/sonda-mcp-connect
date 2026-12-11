@@ -55,7 +55,9 @@ console.log(`
 ------------------------------------------------------------
 LISTO. Falta lo que solo puedes hacer tu:
  1. Cierra Claude Desktop del todo (tambien en la bandeja) y abrelo de nuevo.
- 2. En Claude Code escribe /mcp, elige sonda-mcp-connect (con la marca verde) y pulsa Reconnect.
+ 2. En Claude Code escribe /mcp, elige sonda-mcp-connect
+    (sale con un check si esta conectado, o con una X si no)
+    y pulsa Reconnect, este conectado o no.
     Es obligatorio despues de instalar: el servidor lo arranca Claude, no este instalador.
     Si el plugin dice "Primera vez... ejecuta instalar" y ya lo ejecutaste, solo falta este paso.
  3. En Figma: Plugins > Development > Import plugin from manifest:
