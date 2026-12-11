@@ -54,11 +54,17 @@ if (clip && spawnSync(clip, { input: manifest }).status === 0) console.log("\nRu
 console.log(`
 ------------------------------------------------------------
 LISTO. Falta lo que solo puedes hacer tu:
- 1. Cierra Claude Desktop del todo (tambien en la bandeja) y abrelo de nuevo.
-    En Claude Code escribe /mcp, elige sonda-mcp-connect y pulsa Reconnect.
- 2. En Figma: Plugins > Development > Import plugin from manifest:
+ 1. CLAUDE DESKTOP: cierralo del todo (tambien el icono de la bandeja) y abrelo de nuevo.
+ 2. CLAUDE CODE (terminal): si el plugin no toma los cambios, haz esto:
+      a) Escribe  /mcp
+      b) Te aparece  sonda-mcp-connect  con una marca verde: dale clic.
+      c) Dale clic a  Reconnect.
+    Listo: se reconecta y se actualiza. Hazlo cada vez que instales o actualices.
+    Si no funciona: cierra Claude Code y abrelo de nuevo.
+ 3. FIGMA: Plugins > Development > Import plugin from manifest:
     ${manifest}
- 3. Ejecuta el plugin, pulsa "+" y luego "Token y Claude" para pegar tu token.
- 4. Pidele a Claude que lea los componentes.
+    Si ya tenias el plugin, quitalo antes (menu "..." > Remove) y cierra Figma del todo.
+ 4. Ejecuta el plugin, pulsa "+" y luego "Token y Claude" para pegar tu token.
+ 5. Pidele a Claude que lea los componentes.
 ------------------------------------------------------------`);
 process.exit(r.desktop.configured && r.code.configured ? 0 : 2);
