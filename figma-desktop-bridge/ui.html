@@ -167,6 +167,9 @@
       color: var(--color-error);
     }
 
+    /* SONDA: minimized = only the status row and the restore button */
+    body.mini .wrap > :not(.row-top) { display: none !important; }
+    body.mini #cta-btn, body.mini #cloud-icon, body.mini #expand-btn { display: none !important; }
     .icon-btn {
       background: transparent;
       border: 1px solid transparent;
@@ -492,6 +495,7 @@
           <path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/>
         </svg>
       </button>
+      <button class="icon-btn" id="mini-btn" onclick="toggleMinimize()" title="Minimizar" aria-label="Minimizar" aria-expanded="true">&#8211;</button>
       <button class="icon-btn" id="expand-btn" onclick="toggleSubToolbar()" title="Show options" aria-label="Show options" aria-expanded="false">+</button>
     </div>
 
@@ -2004,6 +2008,17 @@
 
     function toggleCloudHelp() {
       toggleRow('cloud-help', 'cloud-info-btn');
+    }
+
+    // SONDA: minimize / restore the plugin window (the resize observer shrinks or grows the window)
+    function toggleMinimize() {
+      var mini = document.body.classList.toggle('mini');
+      var b = document.getElementById('mini-btn');
+      b.innerHTML = mini ? '&#9633;' : '&#8211;';
+      b.title = mini ? 'Restaurar' : 'Minimizar';
+      b.setAttribute('aria-label', b.title);
+      b.setAttribute('aria-expanded', mini ? 'false' : 'true');
+      autoResize();
     }
 
     function toggleSubToolbar() {
