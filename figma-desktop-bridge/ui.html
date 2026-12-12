@@ -1926,6 +1926,10 @@
       if (t.check === 'unknown') { cls = 'warn'; text += ' · sin comprobar con Figma'; }
       line.className = 'sonda-line shown ' + cls;
       line.textContent = text;
+      // Token valid = Claude already configured: hide the configure button.
+      var usable = t.hasToken && t.check !== 'rejected' && (t.daysLeft === null || t.daysLeft > 0);
+      document.getElementById('sonda-config').style.display = usable ? 'none' : '';
+      document.getElementById('sonda-clients').style.display = usable ? 'none' : '';
       autoResize();
     }
 
