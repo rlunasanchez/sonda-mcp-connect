@@ -60,13 +60,14 @@ LISTO. Falta lo que solo puedes hacer tu:
     y pulsa Reconnect, este conectado o no.
     Es obligatorio despues de instalar: el servidor lo arranca Claude, no este instalador.
     Si el plugin dice "Primera vez... ejecuta instalar" y ya lo ejecutaste, solo falta este paso.
- 3. En Figma: Plugins > Development > Import plugin from manifest:
+ 3. En Figma: clic derecho en el lienzo > Plugins > Desarrollo > Importar plugin desde el manifiesto:
     ${manifest}
- 4. Genera tu token en Figma: Settings > Security > Personal access tokens > Generate new token.
+ 4. Genera tu token en Figma: casita (Home) > tu nombre > Configuracion > Seguridad > Generar un nuevo token.
     Elige el plazo (1, 7, 30 o 90 dias) y copialo: Figma lo muestra una sola vez.
     No lo pegues en ningun chat.
  5. Ejecuta el plugin, pulsa "+" y luego "Token y Claude". Pega el token, elige el mismo plazo
     que en Figma y pulsa "Guardar token".
  6. Pidele a Claude que lea los componentes.
+    Sin token el plugin no funciona: dice "Plugin inactivo" hasta que lo guardes (o si vence).
 ------------------------------------------------------------`);
 process.exit(r.desktop.configured && r.code.configured ? 0 : 2);
