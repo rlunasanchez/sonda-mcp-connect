@@ -260,6 +260,8 @@ export class FigmaWebSocketServer extends EventEmitter {
   private stalledFiles: Map<string, StalledFile> = new Map();
   private requestIdCounter = 0;
   private options: WebSocketServerOptions;
+  /** SONDA: returns an error message to refuse every command sent to the plugin, or null to allow it. */
+  private commandGate: (() => string | null) | null = null;
   private _isStarted = false;
   private _startedAt = Date.now();
   private consoleBufferSize = 1000;
@@ -867,7 +869,14 @@ export class FigmaWebSocketServer extends EventEmitter {
    * Send a command to a plugin UI and wait for the response.
    * By default targets the active file. Pass targetFileKey to target a specific file.
    */
+  /** SONDA: install a gate checked before every command is sent to the plugin. */
+  setCommandGate(gate: (() => string | null) | null): void {
+    this.commandGate = gate;
+  }
+
   sendCommand(method: string, params: Record<string, any> = {}, timeoutMs = 15000, targetFileKey?: string): Promise<any> {
+    const blocked = this.commandGate?.() ?? null;
+    if (blocked) return Promise.reject(new Error(blocked));
     return new Promise((resolve, reject) => {
       const fileKey = targetFileKey || this._activeFileKey;
 

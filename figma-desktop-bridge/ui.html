@@ -1913,7 +1913,7 @@
       var line = document.getElementById('sonda-token-line');
       if (!t) return;
       var cls = 'ok', text;
-      if (!t.hasToken) { cls = 'bad'; text = 'Sin token de Figma: abre “+” → Token y Claude'; }
+      if (!t.hasToken) { cls = 'bad'; text = 'Plugin inactivo: sin token de Figma. Abre “+” → Token y Claude y pega tu token'; }
       else if (t.check === 'rejected') { cls = 'bad'; text = 'Figma rechaza el token (revocado o vencido): pega uno nuevo'; }
       else if (t.daysLeft === null) { text = t.expiresAt === null ? 'Token guardado (sin fecha de vencimiento registrada)' : ''; }
       else if (t.daysLeft < 0) { cls = 'bad'; text = 'Token vencido hace ' + (-t.daysLeft) + (t.daysLeft === -1 ? ' dia' : ' dias') + ': pega uno nuevo'; }

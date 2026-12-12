@@ -76,6 +76,22 @@ export function getTokenStatus(env: NodeJS.ProcessEnv = process.env, now = Date.
 }
 
 /**
+ * SONDA: reason to refuse plugin commands, or null when they may run. The plugin only works with a
+ * Figma token in .env that has not expired. SONDA_REQUIRE_TOKEN=0 disables the check.
+ */
+export function tokenGateMessage(env: NodeJS.ProcessEnv = process.env, now = Date.now()): string | null {
+	if (env.SONDA_REQUIRE_TOKEN?.trim() === "0") return null;
+	const status = getTokenStatus(env, now);
+	if (!status.hasToken) {
+		return "Sin token de Figma: el plugin no esta activo. Abre el plugin, pulsa “+” → Token y Claude, y guarda tu token.";
+	}
+	if (status.daysLeft !== null && status.daysLeft < 0) {
+		return "El token de Figma esta vencido: el plugin no esta activo. Genera uno nuevo y pegalo en el plugin.";
+	}
+	return null;
+}
+
+/**
  * The stored date cannot tell whether the token was revoked, so ask Figma.
  * "unknown" (offline, rate limit, server error) must not be reported as revoked.
  */

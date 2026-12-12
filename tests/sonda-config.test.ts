@@ -9,6 +9,7 @@ import {
 	getTokenStatus,
 	handleSondaRequest,
 	setToken,
+	tokenGateMessage,
 	upsertEnvVar,
 } from "../src/core/sonda-config";
 
@@ -45,6 +46,25 @@ describe("getTokenStatus", () => {
 	});
 	it("is unknown without an expiry", () => {
 		expect(getTokenStatus({ FIGMA_ACCESS_TOKEN: "t" }, now)).toEqual({ hasToken: true, expiresAt: null, daysLeft: null });
+	});
+});
+
+describe("tokenGateMessage", () => {
+	const now = Date.parse("2026-12-11T12:00:00");
+	it("blocks the plugin when there is no token", () => {
+		expect(tokenGateMessage({}, now)).toMatch(/Sin token/);
+		expect(tokenGateMessage({ FIGMA_ACCESS_TOKEN: "  " }, now)).toMatch(/Sin token/);
+	});
+	it("blocks an expired token", () => {
+		const env = { FIGMA_ACCESS_TOKEN: TOKEN, SONDA_TOKEN_EXPIRES: "2026-12-01" };
+		expect(tokenGateMessage(env, now)).toMatch(/vencido/);
+	});
+	it("allows a valid token, with or without expiry", () => {
+		expect(tokenGateMessage({ FIGMA_ACCESS_TOKEN: TOKEN }, now)).toBeNull();
+		expect(tokenGateMessage({ FIGMA_ACCESS_TOKEN: TOKEN, SONDA_TOKEN_EXPIRES: "2027-01-10" }, now)).toBeNull();
+	});
+	it("can be turned off with SONDA_REQUIRE_TOKEN=0", () => {
+		expect(tokenGateMessage({ SONDA_REQUIRE_TOKEN: "0" }, now)).toBeNull();
 	});
 });
 
