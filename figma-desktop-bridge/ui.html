@@ -510,7 +510,6 @@
 
     <!-- SONDA: token expiry, always visible once the server answers -->
     <div class="sonda-line" id="sonda-token-line" role="status"></div>
-    <div class="sonda-line" id="sonda-ready-line" role="status"></div>
 
     <!-- Visible recovery instruction, shown only in the error state -->
     <div class="status-error-hint" id="status-error-hint">Close this window and reopen the plugin.</div>
@@ -570,7 +569,7 @@
       <div class="sonda-hint">Usa el mismo plazo que elegiste en Figma: Figma no informa la fecha de vencimiento.</div>
       <button id="sonda-save" onclick="sondaSaveToken()">Guardar token</button>
       <div class="sonda-hint" id="sonda-clients"></div>
-      <button id="sonda-config" onclick="sondaConfigureClients()">Volver a configurar Claude (opcional)</button>
+      <button id="sonda-config" onclick="sondaConfigureClients()">Configurar Claude Desktop y Claude Code</button>
       <div class="sonda-result" id="sonda-result" role="status"></div>
     </div>
 
@@ -1927,11 +1926,6 @@
       if (t.check === 'unknown') { cls = 'warn'; text += ' · sin comprobar con Figma'; }
       line.className = 'sonda-line shown ' + cls;
       line.textContent = text;
-      // Ready: server answered (we are rendering its reply) and the token is usable.
-      var ready = document.getElementById('sonda-ready-line');
-      var usable = t.hasToken && t.check !== 'rejected' && (t.daysLeft === null || t.daysLeft > 0);
-      ready.className = usable ? 'sonda-line shown ok' : 'sonda-line';
-      ready.textContent = usable ? '\u2714 Listo: Claude ya puede trabajar en este archivo' : '';
       autoResize();
     }
 
