@@ -148,3 +148,10 @@ Escribir token y configurar clientes solo se acepta de un socket que ya envio `F
 - Pasar el fork publico a un repositorio privado manteniendo el remoto `upstream`.
 - Fusionar a `main` solo cuando Rodrigo apruebe tras probar en casa.
 - Opcional: que el servidor se registre solo en cada arranque (ver decisiones).
+
+## 8. Decision: boton "Configurar Claude Desktop y Claude Code" del plugin
+
+- `instalar.bat` / `instalar.command` ya registran Claude Desktop y Claude Code (paso 5): el usuario no tiene que pulsar nada en el plugin ni escribir comandos.
+- El boton se queda como via de reparacion (carpeta movida, entrada borrada de la configuracion), pero se oculta, junto con su linea de estado, cuando el token es valido (se ven los dias). Reaparece si falta el token, esta vencido o Figma lo rechaza.
+- El manual lo explica: "No hace falta pulsarlo: el instalador ya configuro Claude. Desaparece cuando el token es valido".
+- Idea descartada por ahora: renombrarlo a "Reparar conexion con Claude (opcional)". Tambien se descarto un "Listo" verde en el plugin.
