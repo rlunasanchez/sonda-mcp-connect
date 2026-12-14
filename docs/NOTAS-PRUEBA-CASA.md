@@ -152,6 +152,15 @@ Escribir token y configurar clientes solo se acepta de un socket que ya envio `F
 ## 8. Decision: boton "Configurar Claude Desktop y Claude Code" del plugin
 
 - `instalar.bat` / `instalar.command` ya registran Claude Desktop y Claude Code (paso 5): el usuario no tiene que pulsar nada en el plugin ni escribir comandos.
-- El boton se queda como via de reparacion (carpeta movida, entrada borrada de la configuracion), pero se oculta, junto con su linea de estado, cuando el token es valido (se ven los dias). Reaparece si falta el token, esta vencido o Figma lo rechaza.
-- El manual lo explica: "No hace falta pulsarlo: el instalador ya configuro Claude. Desaparece cuando el token es valido".
-- Idea descartada por ahora: renombrarlo a "Reparar conexion con Claude (opcional)". Tambien se descarto un "Listo" verde en el plugin.
+- El boton se queda como via de reparacion (carpeta movida, entrada borrada de la configuracion). Aparece **solo si Claude no esta configurado** (Claude Desktop o Claude Code), no segun el token. Si ambos estan configurados, ni el boton ni su linea de estado se ven.
+- El plugin comprueba la configuracion cada 10 s con el plugin abierto, igual que el token. Mensaje `SONDA_GET_CLIENTS`: lee el archivo de Claude Desktop y el `~/.claude.json` de Claude Code, sin lanzar el comando `claude`. Contra un servidor viejo que no conoce ese mensaje, el plugin cae a `SONDA_GET_STATUS` (mas lento, cada 30 s).
+- Tras un "Listo", durante 45 s se ignoran las respuestas de "falta configurar" (pueden ser respuestas viejas en vuelo) para que el boton no reaparezca. Si no llega respuesta a la configuracion, se deja de ignorar a los 30 s.
+- Idea descartada por ahora: renombrarlo a "Reparar conexion con Claude (opcional)". Tambien se descarto un "Listo" verde permanente en el plugin.
+
+## 9. Token: que se ve y que pasa si lo revocan
+
+- Con token valido (con dias) el formulario (pegar token, plazo, Guardar token) se oculta. Vuelve si no hay token, esta vencido o Figma lo rechaza. Al guardar dice "Token guardado y activo." (no hace falta reiniciar Claude: el servidor recarga el token al guardarlo).
+- El servidor pregunta a Figma por el token cada 15 s (`startTokenWatch`). Si Figma lo rechaza (401, o 403 con "Invalid token"), `revokedGateMessage` bloquea todos los comandos al plugin; un 403 por falta de scope cuenta como valido. Antes la compuerta solo miraba que hubiera token y la fecha.
+- El plugin consulta el token cada 10 s. Si deja de servir: la barra de estado se pone roja ("Token no valido — la IA no puede trabajar"), el panel "Token y Claude" se abre solo con el formulario (una vez por cambio) y el mensaje viejo de "guardado" se borra.
+- Probado a mano en la maquina de pruebas: revocar el token con el plugin abierto, borrar la configuracion de Claude con el plugin abierto, y reabrir el plugin tras actualizar `ui.html` (Figma solo lo recarga al abrir el plugin; un plugin ya abierto sigue con el `ui.html` anterior).
+- Pendiente: un token revocado se nota en ~25 s, no al instante; offline el estado queda "sin comprobar" y no bloquea.

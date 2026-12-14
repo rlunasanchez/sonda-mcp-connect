@@ -3,6 +3,8 @@ import { tmpdir } from "os";
 import { join } from "path";
 import {
 	checkToken,
+	codeStatusFast,
+	revokedGateMessage,
 	verifyTokenStatus,
 	configureDesktop,
 	desktopStatus,
@@ -163,5 +165,31 @@ describe("handleSondaRequest", () => {
 		const cfg = (await handleSondaRequest({ type: "SONDA_CONFIGURE_CLIENTS", identified: false })) as any;
 		expect(set.ok).toBe(false);
 		expect(cfg.ok).toBe(false);
+	});
+});
+
+describe("codeStatusFast", () => {
+	const root = "C:/x/sonda";
+	const entry = (args: string[]) => JSON.stringify({ mcpServers: { "sonda-mcp-connect": { command: "node", args } } });
+	it("returns null when ~/.claude.json does not exist or is not JSON", () => {
+		expect(codeStatusFast(root, join(tmp(), "nope.json"))).toBeNull();
+		const f = join(tmp(), ".claude.json");
+		writeFileSync(f, "{ broken");
+		expect(codeStatusFast(root, f)).toBeNull();
+	});
+	it("reports missing, other path, and configured", () => {
+		const f = join(tmp(), ".claude.json");
+		writeFileSync(f, "{}");
+		expect(codeStatusFast(root, f)?.configured).toBe(false);
+		writeFileSync(f, entry(["C:/other/dist/local.js"]));
+		expect(codeStatusFast(root, f)?.detail).toMatch(/otra ruta/);
+		writeFileSync(f, entry([`--env-file=${root}/.env`, require("path").join(root, "dist", "local.js")]));
+		expect(codeStatusFast(root, f)?.configured).toBe(true);
+	});
+});
+
+describe("revokedGateMessage", () => {
+	it("lets commands through until Figma has said the token is rejected", () => {
+		expect(revokedGateMessage()).toBeNull();
 	});
 });

@@ -123,6 +123,29 @@ export async function verifyTokenStatus(
 	return { ...status, check: await checkToken(token, fetchImpl) };
 }
 
+/** Last answer from Figma about the saved token, refreshed in the background so the gate can stay synchronous. */
+let lastTokenCheck: "valid" | "rejected" | "unknown" = "unknown";
+
+export async function refreshTokenWatch(): Promise<void> {
+	try {
+		lastTokenCheck = (await verifyTokenStatus()).check ?? "unknown";
+	} catch {
+		lastTokenCheck = "unknown";
+	}
+}
+
+/** Re-check the token with Figma every 15 s, so a revoked token stops working without restarting anything. */
+export function startTokenWatch(intervalMs = 15000): void {
+	void refreshTokenWatch();
+	setInterval(() => void refreshTokenWatch(), intervalMs).unref();
+}
+
+/** Refuses commands when Figma said the saved token is revoked or expired. */
+export function revokedGateMessage(): string | null {
+	if (process.env.SONDA_REQUIRE_TOKEN?.trim() === "0" || lastTokenCheck !== "rejected") return null;
+	return "Figma rechazo el token (revocado o vencido): el plugin no esta activo. Abre el plugin, pulsa “+” → Token y Claude, y pega un token nuevo.";
+}
+
 export interface SetTokenInput {
 	/** New token; omit to only change the expiry of the token already in .env. */
 	token?: string;
@@ -257,6 +280,20 @@ export async function codeStatus(root = PACKAGE_ROOT): Promise<ClientStatus> {
 	return { configured: false, detail: /not found|no mcp server/i.test(r.out) ? "Falta configurar" : NO_CLAUDE };
 }
 
+/** Cheap check for polling: reads the user-scope entry in ~/.claude.json instead of spawning the CLI. null = cannot tell. */
+export function codeStatusFast(root = PACKAGE_ROOT, file = join(homedir(), ".claude.json")): ClientStatus | null {
+	if (!existsSync(file)) return null;
+	try {
+		const entry = readJson(file).mcpServers?.[SERVER_NAME];
+		if (!entry) return { configured: false, detail: "Falta configurar" };
+		return Array.isArray(entry.args) && entry.args.includes(serverEntryPath(root))
+			? { configured: true, detail: "Configurado" }
+			: { configured: false, detail: "Registrado con otra ruta" };
+	} catch {
+		return null;
+	}
+}
+
 export async function configureCode(root = PACKAGE_ROOT): Promise<ClientStatus> {
 	const e = desiredEntry(root);
 	await runClaude(["mcp", "remove", "--scope", "user", SERVER_NAME]); // fails harmlessly when absent
@@ -297,6 +334,16 @@ export async function handleSondaRequest(req: SondaRequest, onTokenChanged: () =
 			}
 			const [token, code] = await Promise.all([verifyTokenStatus(), codeStatus()]);
 			return { token, desktop, code };
+		}
+		// Polled by the plugin: Claude Desktop / Claude Code setup without spawning the Claude CLI when possible.
+		case "SONDA_GET_CLIENTS": {
+			let desktop: ClientStatus;
+			try {
+				desktop = desktopStatus();
+			} catch (e) {
+				desktop = { configured: false, detail: String(e) };
+			}
+			return { desktop, code: codeStatusFast() ?? (await codeStatus()) };
 		}
 		// Polled by the plugin; unlike GET_STATUS it does not spawn the Claude CLI.
 		case "SONDA_GET_TOKEN":

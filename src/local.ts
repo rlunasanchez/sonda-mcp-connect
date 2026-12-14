@@ -45,7 +45,7 @@ import { registerDesignSystemExtractionTools } from "./core/design-system-extrac
 import { registerTokensTools } from "./core/tokens-tools.js";
 import { wrapServerForIdentity } from "./core/identity.js";
 import { applyToolProfile } from "./core/tool-profiles.js";
-import { handleSondaRequest, tokenGateMessage } from "./core/sonda-config.js";
+import { handleSondaRequest, tokenGateMessage, revokedGateMessage, startTokenWatch, refreshTokenWatch } from "./core/sonda-config.js";
 import { PACKAGE_ROOT } from "./core/resolve-package-root.js";
 import type { IFigmaConnector } from "./core/figma-connector.js";
 import { FigmaWebSocketServer, getBundledPluginVersion, getServerVersion } from "./core/websocket-server.js";
@@ -4004,13 +4004,15 @@ Without libraryFileKey/libraryFileUrl, searches the currently open file (local c
 
 			if (this.wsServer) {
 				// SONDA: the plugin only works with a valid Figma token (SONDA_REQUIRE_TOKEN=0 turns this off)
-				this.wsServer.setCommandGate(() => tokenGateMessage());
+				this.wsServer.setCommandGate(() => tokenGateMessage() ?? revokedGateMessage());
+				startTokenWatch();
 				// SONDA: token + Claude client setup requested from the plugin UI
 				this.wsServer.on(
 					"sondaRequest",
 					(req: { type: string; data?: unknown; identified: boolean; reply: (d: unknown) => void }) => {
 						void handleSondaRequest(req, () => {
 							this.figmaAPI = null; // rebuild the REST client with the new token
+							void refreshTokenWatch();
 						})
 							.then(req.reply)
 							.catch((e) => req.reply({ ok: false, error: e instanceof Error ? e.message : String(e) }));

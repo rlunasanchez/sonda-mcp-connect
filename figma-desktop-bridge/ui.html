@@ -558,6 +558,7 @@
 
     <!-- SONDA: token and Claude setup panel -->
     <div class="row sonda-panel" id="sonda-panel">
+      <div id="sonda-token-form">
       <div class="sonda-hint">Token de Figma (se guarda solo en el .env de tu equipo)</div>
       <input type="password" id="sonda-token" placeholder="Pega el token nuevo (figd_…)" autocomplete="off" spellcheck="false" aria-label="Token de Figma" />
       <select id="sonda-days" aria-label="Vencimiento del token">
@@ -568,8 +569,9 @@
       </select>
       <div class="sonda-hint">Usa el mismo plazo que elegiste en Figma: Figma no informa la fecha de vencimiento.</div>
       <button id="sonda-save" onclick="sondaSaveToken()">Guardar token</button>
-      <div class="sonda-hint" id="sonda-clients"></div>
-      <button id="sonda-config" onclick="sondaConfigureClients()">Configurar Claude Desktop y Claude Code</button>
+      </div>
+      <div class="sonda-hint" id="sonda-clients" style="display:none"></div>
+      <button id="sonda-config" style="display:none" onclick="sondaConfigureClients()">Configurar Claude Desktop y Claude Code</button>
       <div class="sonda-result" id="sonda-result" role="status"></div>
     </div>
 
@@ -626,6 +628,9 @@
       if (bridgeError) {
         dotClass = 'error';
         text = 'Something broke';
+      } else if (live >= 1 && window.__sondaTokenBad) {
+        dotClass = 'error';
+        text = 'Token no valido — la IA no puede trabajar';
       } else if (paused) {
         dotClass = 'paused';
         text = 'Paused — AI can\'t make changes';
@@ -1926,22 +1931,41 @@
       if (t.check === 'unknown') { cls = 'warn'; text += ' · sin comprobar con Figma'; }
       line.className = 'sonda-line shown ' + cls;
       line.textContent = text;
-      // Token valid = Claude already configured: hide the configure button.
+      // Valid token: the paste/term/save form is not needed. It comes back when there is no token or it stops working.
       var usable = t.hasToken && t.check !== 'rejected' && (t.daysLeft === null || t.daysLeft > 0);
-      document.getElementById('sonda-config').style.display = usable ? 'none' : '';
-      document.getElementById('sonda-clients').style.display = usable ? 'none' : '';
+      document.getElementById('sonda-token-form').style.display = usable ? 'none' : '';
+      var wasBad = !!window.__sondaTokenBad;
+      // A "guardado" message must not outlive the token it was about.
+      if (!usable && window.__sondaSavedMsg) { window.__sondaSavedMsg = false; sondaSetResult(''); }
+      window.__sondaTokenBad = !usable;
+      // Token just stopped working: open the panel so the paste/save form is right there.
+      if (!usable && !wasBad && !document.getElementById('sonda-panel').classList.contains('visible')) {
+        toggleRow('sonda-panel', 'sonda-toggle');
+      }
+      if (usable !== !wasBad) deriveAndRenderStatus();
       autoResize();
     }
 
     function sondaRenderClients(d, c) {
+      var ok = !!(d && d.configured && c && c.configured);
+      // Answers to checks started before/while configuring are stale: they must not bring the button back.
+      if (!ok && (window.__sondaConfiguring || Date.now() < (window.__sondaHoldUntil || 0))) return;
       document.getElementById('sonda-clients').textContent =
         'Claude Desktop: ' + (d && d.detail || '?') + ' · Claude Code: ' + (c && c.detail || '?');
+      // The configure button is only for when Claude is NOT configured (e.g. the install folder was moved or the entry deleted).
+      document.getElementById('sonda-config').style.display = ok ? 'none' : '';
+      document.getElementById('sonda-clients').style.display = ok ? 'none' : '';
+      autoResize();
     }
 
     window.__sondaOnResult = function(msg) {
       var d = msg.data || {};
       if (msg.type === 'SONDA_GET_TOKEN_RESULT') {
         sondaRenderToken(d.token);
+      } else if (msg.type === 'SONDA_GET_CLIENTS_RESULT') {
+        // Older server without this message: fall back to the full status (slower, so asked less often).
+        if (d.ok === false) { window.__sondaLegacyServer = true; return; }
+        sondaRenderClients(d.desktop, d.code);
       } else if (msg.type === 'SONDA_GET_STATUS_RESULT') {
         sondaRenderToken(d.token);
         sondaRenderClients(d.desktop, d.code);
@@ -1950,25 +1974,33 @@
         if (d.ok) {
           document.getElementById('sonda-token').value = '';
           sondaRenderToken(d.token);
-          sondaSetResult('Token guardado en .env. Reinicia Claude si ya estaba abierto.', 'ok');
+          sondaSetResult('Token guardado y activo.', 'ok');
+          window.__sondaSavedMsg = true;
         } else {
           if (d.token && d.token.check) sondaRenderToken(d.token);
           sondaSetResult(d.error || 'No se pudo guardar', 'bad');
         }
       } else if (msg.type === 'SONDA_CONFIGURE_CLIENTS_RESULT') {
         document.getElementById('sonda-config').disabled = false;
+        window.__sondaConfiguring = false;
         if (d.ok === false) { sondaSetResult(d.error || 'No se pudo configurar', 'bad'); return; }
+        if (d.desktop && d.desktop.configured && d.code && d.code.configured) window.__sondaHoldUntil = Date.now() + 45000;
         sondaRenderClients(d.desktop, d.code);
         sondaSetResult((d.desktop && d.desktop.configured && d.code && d.code.configured) ? 'Listo' : 'Revisa los avisos de arriba',
           (d.desktop && d.desktop.configured && d.code && d.code.configured) ? 'ok' : 'bad');
       }
     };
 
-    // A token can be revoked while the plugin stays open: ask Figma again every 30 s.
+    // A token can be revoked while the plugin stays open: ask again every 10 s.
     setInterval(function() {
       var sockets = sondaLiveSockets();
-      if (sockets.length) sondaSend(sockets[0], 'SONDA_GET_TOKEN', {});
-    }, 30000);
+      if (sockets.length) {
+        sondaSend(sockets[0], 'SONDA_GET_TOKEN', {});
+        window.__sondaTick = (window.__sondaTick || 0) + 1;
+        if (!window.__sondaLegacyServer) sondaSend(sockets[0], 'SONDA_GET_CLIENTS', {});
+        else if (window.__sondaTick % 3 === 0) sondaSend(sockets[0], 'SONDA_GET_STATUS', {});
+      }
+    }, 10000);
 
     // First-use help: no server found for 12 s (and not paused on purpose) -> explain how to install.
     var sondaNoServerSince = null;
@@ -1996,6 +2028,8 @@
       var sockets = sondaLiveSockets();
       if (!sockets.length) { sondaSetResult('Sin conexion con el servidor', 'bad'); return; }
       document.getElementById('sonda-config').disabled = true;
+      window.__sondaConfiguring = true;
+      setTimeout(function() { window.__sondaConfiguring = false; }, 30000); // never stay stuck if no answer arrives
       sondaSetResult('Configurando…');
       sondaSend(sockets[0], 'SONDA_CONFIGURE_CLIENTS', {});
     }
