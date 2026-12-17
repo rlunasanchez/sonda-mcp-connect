@@ -164,3 +164,8 @@ Escribir token y configurar clientes solo se acepta de un socket que ya envio `F
 - El plugin consulta el token cada 10 s. Si deja de servir: la barra de estado se pone roja ("Token no valido — la IA no puede trabajar"), el panel "Token y Claude" se abre solo con el formulario (una vez por cambio) y el mensaje viejo de "guardado" se borra.
 - Probado a mano en la maquina de pruebas: revocar el token con el plugin abierto, borrar la configuracion de Claude con el plugin abierto, y reabrir el plugin tras actualizar `ui.html` (Figma solo lo recarga al abrir el plugin; un plugin ya abierto sigue con el `ui.html` anterior).
 - Pendiente: un token revocado se nota en ~25 s, no al instante; offline el estado queda "sin comprobar" y no bloquea.
+
+## 10. Reglas de redaccion de los manuales
+
+- Sin fechas y sin la palabra "ojo" (ni "a ojo"). En su lugar: "Importante" o "Atencion". Antes de entregar los PDF, buscar `ojo` (sin distinguir mayusculas) en los textos fuente y en el HTML generado.
+- El paso 8 del manual usa "Importante:" para avisar que, con el plugin abierto, Claude tambien puede modificar el archivo.
